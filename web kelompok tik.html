@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Cocoa Fermentation Monitor</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==================================== */
+        /* 1. BASE STYLES - DARK COCOA THEME */
+        /* ==================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            /* Background Cokelat Tua Hangat (Dark Cocoa) */
+            font-family: 'Inter', sans-serif;
+            background: #2E1B0E; /* Dark Chocolate Brown */
+            color: #E6DCD2; /* Creamy White untuk teks */
+            line-height: 1.6;
+            min-height: 100vh;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            position: relative;
+        }
+
+        body.loaded {
+            opacity: 1;
+        }
+        
+        h1, h2, h3 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            color: #FFD700; /* Gold/Emas untuk judul utama */
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ==================================== */
+        /* 2. HEADER DAN NAVIGASI */
+        /* ==================================== */
+        .header {
+            /* Cokelat Ekstra Tua (Espresso) */
+            background: #1A0D06;
+            padding: 1.5rem 0;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.7);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        h1 {
+            color: #FFD700;
+            text-align: center;
+            font-size: 2.8rem;
+            text-shadow: 0 0 10px rgba(255,215,0,0.5);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #C0C0C0;
+            font-size: 1rem;
+            margin-bottom: 0;
+        }
+
+        nav {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.8rem;
+            margin-top: 1rem;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        nav a {
+            color: #E6DCD2;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: #A0522D;
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        nav a:hover {
+            color: #FFD700;
+        }
+
+        nav a.active {
+            color: #FFD700;
+            font-weight: 700;
+        }
+
+        nav a.active::after {
+            width: 100%;
+            background: #FFD700;
+            box-shadow: 0 0 8px #FFD700;
+        }
+
+        /* ==================================== */
+        /* 3. HERO DAN STATS GRID */
+        /* ==================================== */
+        .hero {
+            padding: 4rem 0 2rem;
+            text-align: center;
+        }
+
+        .hero-content {
+            /* Background card yang gelap transparan */
+            background: rgba(46, 27, 14, 0.85);
+            padding: 4rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.6);
+            border: 1px solid rgba(160, 82, 45, 0.5);
+        }
+
+        .hero h2 {
+            color: #DEB887;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: none;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: #D3C9C0;
+            max-width: 900px;
+            margin: 0 auto 2rem;
+        }
+        
+        .hero-visual {
+            margin-top: 2.5rem;
+            border-radius: 15px;
+            max-width: 100%;
+            height: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 5px solid #A0522D;
+            transition: transform 0.4s ease;
+        }
+        
+        .hero-visual:hover {
+            transform: scale(1.01);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+            margin-bottom: 4rem;
+        }
+
+        .stat-card {
+            /* Background Gold/Emas yang di-highlight */
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            padding: 2.5rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(255,215,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255,215,0,0.5);
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #5D4037; /* Cokelat tua untuk angka */
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.7);
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            color: #8B4513; /* Saddle Brown */
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+        
+        /* Button Premium */
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #A0522D 0%, #8B4513 100%);
+            color: #FFD700; /* Teks Emas */
+            padding: 1.2rem 3rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border: 2px solid #FFD700;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            margin: 0 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+        }
+
+        /* ==================================== */
+        /* 4. DASHBOARD DAN ANALISIS - CARD STYLE */
+        /* ==================================== */
+        .dashboard-section {
+            /* Card background yang lebih terang */
+            background: #3A2316;
+            padding: 4rem;
+            border-radius: 20px;
+            margin: 4rem 0;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+            border: 1px solid #4D3220;
+        }
+
+        .dashboard-section h2 {
+            color: #FFD700;
+            font-size: 2.5rem;
+            margin-bottom: 2.5rem;
+            text-align: center;
+            border-bottom: 3px solid #A0522D;
+            padding-bottom: 1rem;
+            display: inline-block;
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .chart-container {
+            margin-bottom: 3rem;
+            padding: 2rem;
+            border-radius: 15px;
+            background: #4A301E;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.5), 0 5px 20px rgba(0,0,0,0.3);
+            border: 1px solid #5D4037;
+        }
+        
+        .chart-container h3 {
+            color: #DEB887;
+            margin-bottom: 0.8rem;
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+        
+        .chart-container p {
+            color: #C0C0C0;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            border: 2px solid #A0522D;
+        }
+        
+        /* Layout Grid Analisis */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2.5rem;
+            align-items: stretch;
+        }
+
+
+        /* Analysis Box - Informatif & Premium */
+        .analysis-box {
+            background: #5D4037;
+            padding: 2.5rem;
+            border-radius: 18px;
+            border-left: 6px solid #FFD700;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            height: 100%;
+        }
+        
+        .analysis-box h3 {
+            color: #FFD700;
+            margin-bottom: 1.2rem;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .analysis-box p {
+            color: #E6DCD2;
+            margin-bottom: 1rem;
+        }
+
+        /* Highlight Baru - Dark Red/Maroon */
+        .highlight {
+            background: #C04000;
+            padding: 0.4rem 0.9rem;
+            border-radius: 8px;
+            font-weight: 700;
+            color: #fff;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(192, 64, 0, 0.5);
+            font-style: normal;
+        }
+        
+        .analysis-box strong {
+            color: #FFD700;
+            font-weight: 700;
+        }
+
+        /* Key Findings - List Premium */
+        .key-findings {
+            grid-column: 1 / -1; /* Mengambil lebar penuh */
+            background: #4A301E;
+            padding: 3rem;
+            border-radius: 20px;
+            margin-top: 2.5rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            border: 1px solid #5D4037;
+        }
+
+        .key-findings h3 {
+            color: #DEB887;
+            margin-bottom: 1.5rem;
+        }
+
+        .key-findings ul {
+            list-style: none;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(45%, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .key-findings li {
+            padding: 1.2rem 1.8rem;
+            background: #3A2316;
+            border-left: 6px solid #A0522D;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            color: #E6DCD2;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .key-findings li span.icon {
+            color: #FFD700;
+            font-size: 1.5rem;
+            margin-top: 0.2rem;
+            flex-shrink: 0;
+        }
+
+        .key-findings li:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            background: #4D3220;
+        }
+        
+        /* Team Grid Styling */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2.5rem;
+        }
+
+        .team-card {
+            background: #4A301E;
+            padding: 2.5rem 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            border: 1px solid #5D4037;
+            transition: transform 0.3s ease;
+        }
+        
+        .team-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            background: #5D4037;
+        }
+
+        .team-name {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #FFD700;
+            margin-bottom: 0.3rem;
+        }
+
+        .team-role {
+            color: #DEB887;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        .team-photo {
+            width: 100px;
+            height: 100px;
+            background: #A0522D;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            border: 3px solid #FFD700;
+        }
+
+        .team-description {
+            text-align: center;
+            color: #C0C0C0;
+            font-size: 1.1rem;
+        }
+
+
+        /* ==================================== */
+        /* 5. FOOTER */
+        /* ==================================== */
+        footer {
+            background: #1A0D06;
+            color: #fff;
+            text-align: center;
+            padding: 2.5rem;
+            margin-top: 5rem;
+            border-top: 8px solid #A0522D;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.6);
+        }
+
+        footer p {
+            margin: 0.5rem 0;
+            color: #C0C0C0;
+        }
+
+        /* ==================================== */
+        /* 6. RESPONSIVE (Disimpel) & ANIMASI */
+        /* ==================================== */
+        @media (max-width: 1200px) {
+            .analysis-grid {
+                grid-template-columns: 1fr; /* Stack analysis boxes on smaller screens */
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .container { padding: 0 1rem; }
+            .hero-content, .dashboard-section { padding: 2rem; }
+            h1 { font-size: 2.2rem; }
+            .hero h2 { font-size: 2rem; }
+            .stats-grid { gap: 1rem; }
+            .stat-card { padding: 1.5rem; }
+            .stat-number { font-size: 3rem; }
+            .team-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+            .key-findings ul {
+                grid-template-columns: 1fr; /* Stack key findings list on mobile */
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        
+    </style>
+</head>
+<body>
+    
+    <header class="header">
+        <div class="container">
+            <h1>🍫 Smart Cocoa Fermentation Monitor</h1>
+            <p class="subtitle">Sistem Analisis dan Monitoring Kualitas Kakao Berbasis Data Cerdas</p>
+            <nav>
+                <a href="#dashboard">Dashboard</a>
+                <a href="#analysis">Analisis</a>
+                <a href="#team">Tim</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="hero-content">
+                <h2>Memastikan Kualitas Biji Kakao Premium dengan Monitoring Real-Time</h2>
+                <p>Platform analitik cerdas yang memantau proses fermentasi kakao untuk menghasilkan kualitas biji terbaik. Menyajikan visualisasi data interaktif dan *insights* mendalam untuk optimasi proses produksi.</p>
+                <div class="hero-buttons">
+                    <a href="#dashboard" class="btn fade-in">Lihat Dashboard</a>
+                    <a href="#analysis" class="btn fade-in">Baca Analisis</a>
+                </div>
+                
+                <img src="Screenshot 2025-11-27 125021.png" alt="Dashboard Utama Smart Cocoa Monitor" class="hero-visual fade-in">
+            </div>
+        </section>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">7</div>
+                <div class="stat-label">Hari Monitoring Fermentasi</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Parameter Kritis Terpantau</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">95%</div>
+                <div class="stat-label">Akurasi Prediksi Kualitas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Real-Time Monitoring</div>
+            </div>
+        </div>
+
+        <section id="dashboard" class="dashboard-section">
+            <h2>📊 Dashboard Visualisasi Data</h2>
+            
+            <div class="chart-container fade-in">
+                <h3>Skor Kualitas Rata-Rata dan Distribusi Batch</h3>
+                <p>Menampilkan **Indeks Fermentasi rata-rata** dan komposisi batch berdasarkan kategori risiko/grade kualitas. Data menunjukkan rata-rata Indeks Fermentasi saat ini adalah **0.24**, yang tergolong dalam Kategori Risiko Tinggi.</p>
+                <img src="rata rata (2).png" alt="Grafik Skor Kualitas Rata-Rata dan Komposisi Batch">
+            </div>
+
+            <div class="chart-container fade-in">
+                <h3>Identifikasi Fase Puncak Kenaikan Suhu Fermentasi</h3>
+                <p>Grafik garis yang menunjukkan total lonjakan suhu harian. Lonjakan tertinggi dan paling berbahaya terjadi pada **Hari ke-2 dan Hari ke-3**, menandakan fase paling krusial untuk pengendalian suhu. </p>
+                <img src="fase puncak.png" alt="Grafik Fase Puncak Kenaikan Suhu Fermentasi">
+            </div>
+
+            <div class="chart-container fade-in">
+                <h3>Analisis Korelasi Suhu Terhadap Kualitas (Scatter Plot)</h3>
+                <p>Scatter plot memvisualisasikan hubungan antara lonjakan suhu dengan rata-rata Indeks Fermentasi harian. Tujuannya adalah mengidentifikasi **zona suhu optimal** yang menghasilkan Indeks Fermentasi tertinggi.</p>
+                <img src="analisi korelasi suhu.png" alt="Grafik Korelasi Suhu dengan Kualitas">
+            </div>
+
+            <div class="chart-container fade-in">
+                <h3>Detail Kategori Risiko Batch</h3>
+                <p>Visualisasi detail yang menunjukkan distribusi batch berdasarkan Kategori Risiko, lonjakan suhu kumulatif, dan rata-rata Indeks Fermentasi. **Mayoritas batch teridentifikasi berisiko tinggi** dan membutuhkan intervensi segera.</p>
+                <img src="distribusi batch.png" alt="Screenshot Dashboard Detail Power BI">
+            </div>
+        </section>
+
+        <section id="analysis" class="dashboard-section">
+            <h2>🔍 Analisis & Temuan Penelitian Kunci</h2>
+            
+            <div class="analysis-grid">
+                <div class="analysis-box fade-in">
+                    <h3>Proses dan Pentingnya Fermentasi Kakao</h3>
+                    <p>Fermentasi adalah tahapan biokimia esensial yang mengubah biji kakao mentah menjadi prekursor *flavor* dan aroma cokelat yang khas. Proses ini melibatkan **tiga kelompok mikroorganisme utama** (Ragi, Bakteri Asam Laktat, dan Bakteri Asam Asetat) secara berurutan. </p>
+                    <p>Kenaikan **suhu** adalah manifestasi dari aktivitas metabolisme ini. Suhu yang terkontrol optimal adalah kunci untuk mengaktifkan enzim, membunuh embrio, dan memicu reaksi kimia pembentuk rasa.</p>
+                </div>
+
+                <div class="analysis-box fade-in">
+                    <h3>🚀 Parameter Kritis Kontrol Kualitas</h3>
+                    <p>Kualitas akhir biji ditentukan oleh kontrol ketat pada parameter berikut:</p>
+                    <ul>
+                        <li><strong>1. Suhu (Kontrol Primer):</strong> Harus dijaga antara **45&deg;C hingga 48&deg;C**. Suhu adalah parameter yang paling dinamis dan membutuhkan intervensi segera.</li>
+                        <li><strong>2. Indeks Fermentasi (Hasil Akhir):</strong> Ukuran kematangan fermentasi biji. Target optimal biasanya **di atas 0.4** untuk grade premium.</li>
+                        <li><strong>3. Durasi (Waktu Kritis):</strong> Total hari fermentasi, umumnya **5 sampai 7 hari**, tergantung varietas dan kondisi lingkungan.</li>
+                    </ul>
+                </div>
+                
+                <div class="analysis-box fade-in">
+                    <h3>🚨 Temuan: Identifikasi Waktu Kritis</h3>
+                    <p>Berdasarkan grafik Lonjakan Suhu, periode paling kritis yang menunjukkan lonjakan energi dan potensi kerusakan termal adalah pada **<span class="highlight">Hari ke-2 dan Hari ke-3</span>**.</p>
+                    <p>Pada fase ini, dominasi **Bakteri Asam Asetat** menyebabkan suhu meningkat drastis. Jika kontrol suhu tidak dilakukan secara agresif, biji akan mengalami kerusakan internal (*protein denaturasi*) yang tidak dapat diperbaiki, menurunkan Indeks Fermentasi akhir secara permanen.</p>
+                </div>
+                
+                <div class="analysis-box fade-in">
+                    <h3>📉 Insight Kualitas: Korelasi Suhu dan Risiko</h3>
+                    <p>Data menunjukkan rata-rata Indeks Fermentasi pada sampel adalah **0.24**, yang mengindikasikan **kualitas di bawah standar (Risiko Tinggi)**. Scatter plot mengonfirmasi adanya korelasi negatif antara lonjakan suhu yang tinggi dengan Indeks Fermentasi yang rendah.</p>
+                    <p>Hal ini menegaskan bahwa kontrol suhu selama hari-hari kritis (Hari 2 & 3) belum optimal, yang menyebabkan biji mengalami stres termal berlebihan dan berujung pada penurunan kualitas rasa cokelat.</p>
+                </div>
+
+                <div class="key-findings fade-in">
+                    <h3>Dampak Negatif Lonjakan Suhu Tak Terkendali (>50&deg;C)</h3>
+                    <ul>
+                        <li><span class="icon">🔥</span> **Kerusakan Enzim Permanen:** Suhu ekstrem (lebih dari **50&deg;C**) mematikan enzim dan protein, **menggagalakan pembentukan senyawa rasa** cokelat premium.</li>
+                        <li><span class="icon">🚫</span> **Kualitas *Off-Flavor*:** Biji menjadi **pahit dan gosong** (*over-fermented*) akibat panas berlebih, menghasilkan **rasa yang tidak seimbang (*slaty*)**.</li>
+                        <li><span class="icon">🧪</span> **Retensi Asam Tinggi:** Sulitnya penguapan asam asetat pada suhu tidak ideal menyebabkan **tingkat keasaman (rasa asam) yang tinggi** dan persisten.</li>
+                        <li><span class="icon">🔄</span> **Tindakan Korektif Kritis:** Wajib melakukan **pembalikan tumpukan (turning) lebih intensif** (setiap 6-8 jam) pada Hari 2 dan 3 untuk menjaga aerasi dan suhu stabil di **45&deg;C-48&deg;C**.</li>
+                    </ul>
+                </div>
+
+                <div class="analysis-box fade-in" style="grid-column: 1 / -1; margin-top: 1rem;">
+                    <h3>💡 Kesimpulan Utama & Rekomendasi Tindak Lanjut</h3>
+                    <p><strong>Kesimpulan:</strong> Kualitas biji kakao sangat rentan pada fase **Hari ke-2 hingga Hari ke-3** fermentasi karena lonjakan suhu. Kontrol suhu yang buruk terbukti menjadi faktor utama Indeks Fermentasi rendah (0.24).</p>
+                    <p><strong>Rekomendasi:</strong> Sistem harus dilengkapi dengan **notifikasi *real-time*** saat suhu melewati batas kritis (**48&deg;C**). Prosedur operasional standar (SOP) perlu diubah untuk meningkatkan frekuensi *turning* pada fase puncak lonjakan suhu untuk optimasi kualitas biji.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="team" class="dashboard-section">
+            <h2>👥 Tim Pengembang</h2>
+            <p class="team-description">
+                Tim mahasiswa yang berdedikasi dalam mengembangkan solusi teknologi untuk industri kakao
+            </p>
+            <div class="team-grid">
+                <div class="team-card fade-in">
+                    <div class="team-photo"><span>Z</span></div>
+                    <div class="team-name">Zhiara Heriska Isda</div>
+                    <div class="team-role">F3401241012</div>
+                </div>
+                <div class="team-card fade-in">
+                    <div class="team-photo"><span>M</span></div>
+                    <div class="team-name">Mariah Qibtiyah</div>
+                    <div class="team-role">F3401241033</div>
+                </div>
+                <div class="team-card fade-in">
+                    <div class="team-photo"><span>K</span></div>
+                    <div class="team-name">Kallista Alma Hanifah</div>
+                    <div class="team-role">F3401241054</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Smart Cocoa Fermentation Monitor - Tugas Akhir TIK</p>
+        <p>Dikembangkan dengan ❤️ untuk industri kakao Indonesia</p>
+    </footer>
+
+    <script>
+        // Animasi Loading
+        window.addEventListener('load', () => {
+            document.body.classList.add('loaded');
+        });
+
+        // Smooth Scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer (Fade-in on Scroll)
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+                    if (!entry.target.classList.contains('stats-grid') && !entry.target.classList.contains('stat-card')) {
+                        observer.unobserve(entry.target);
+                    }
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.dashboard-section, .hero-content, .hero-visual, .analysis-box, .key-findings, .team-card').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Animasi Angka Stat Card
+        function animateValue(element, start, end, duration, suffix = '') {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const value = Math.floor(progress * (end - start) + start);
+                element.textContent = value + suffix;
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    element.textContent = end + suffix;
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const number = entry.target.querySelector('.stat-number');
+                    const text = number.dataset.originalValue || number.textContent.trim();
+                    number.dataset.originalValue = text;
+                    
+                    number.textContent = '0';
+
+                    if (text.includes('%')) {
+                        const finalValue = parseInt(text);
+                        animateValue(number, 0, finalValue, 2000, '%');
+                    } else if (text.includes('/')) {
+                        number.textContent = text;
+                    } else {
+                        const finalValue = parseInt(text);
+                        if (!isNaN(finalValue)) {
+                            animateValue(number, 0, finalValue, 2000);
+                        }
+                    }
+                    
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5, once: true });
+
+        document.querySelectorAll('.stat-card').forEach(card => {
+            const number = card.querySelector('.stat-number');
+            number.dataset.originalValue = number.textContent.trim();
+
+            statsObserver.observe(card);
+        });
+        
+        // Navigasi Aktif (Highlight menu saat scroll)
+        let scrollTimeout;
+        window.addEventListener('scroll', () => {
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                const sections = document.querySelectorAll('section[id]');
+                const scrollY = window.pageYOffset;
+                const headerHeight = document.querySelector('.header').offsetHeight;
+
+                sections.forEach(section => {
+                    const sectionHeight = section.offsetHeight;
+                    const sectionTop = section.offsetTop - headerHeight - (window.innerHeight / 3);
+                    const sectionId = section.getAttribute('id');
+                    
+                    if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+                        document.querySelectorAll('nav a').forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${sectionId}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, 100);
+        });
+
+        // Setel link Dashboard sebagai aktif saat pertama kali load
+        document.addEventListener('DOMContentLoaded', () => {
+            const firstLink = document.querySelector('nav a[href="#dashboard"]');
+            if(firstLink) firstLink.classList.add('active');
+        });
+        
+        console.log('🍫 Smart Cocoa Fermentation Monitor - Premium Theme Loaded');
+    </script>
+</body>
+</html>
